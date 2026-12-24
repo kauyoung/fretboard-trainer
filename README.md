@@ -29,12 +29,18 @@ Learn the whole guitar neck with short lessons on a 3D guitar you can turn. Made
 
 ## Use it
 
+**[Open Fretboard Trainer](https://kauyoung.github.io/fretboard-trainer/)** in your browser. There is nothing to install.
+
+Or keep your own copy:
+
 1. Download [`fretboard-trainer.html`](fretboard-trainer.html) with the **Download raw file** button on its page.
 2. Open it in your browser.
 
 Stay online for the 3D guitar, song files and recorded backing tracks. Without a connection, you get a flat neck and built-in sounds.
 
-Playing a song along with a YouTube video needs the app to be on a website. It doesn't work from a downloaded file.
+Playing a song along with a YouTube video works on the website only, not from a downloaded file.
+
+The website and a downloaded file each keep their own progress.
 
 ## Privacy
 
@@ -43,6 +49,8 @@ Your progress is saved only in your browser. The microphone turns on only when y
 ## Change it
 
 It's plain HTML, CSS and JavaScript. Edit the source files, then run `python build.py` to pack them into `fretboard-trainer.html`. Don't edit that file by hand.
+
+Changes on `main` go to the website by themselves, through `.github/workflows/pages.yml`.
 
 `hand-test/` is an experiment: a 3D hand that plays licks on the neck. Open `hand-test.html` to try it.
 
