@@ -1,0 +1,8 @@
+# Test recordings and comparison pictures stay on this computer
+*.mp4
+*-before-after.png
+__pycache__/
+node_modules/
+.claude/settings.local.json
+Thumbs.db
+desktop.ini

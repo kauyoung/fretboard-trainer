@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Hand test</title>
+FONTS
+<style>
+:root{color-scheme:light dark;--page:light-dark(#f7f5f2,#121110);--text:light-dark(#1c1b1a,#f3f0ea);--soft:light-dark(#6b6660,#a8a29a);--fill:light-dark(#ecebe7,#2a2826);--pick:light-dark(#fff,#4a4641);--brass:#a9803f}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:16px/1.45 Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:600 16px Figtree,system-ui,sans-serif;color:inherit;border:0;background:none;min-height:44px;padding:0 18px;border-radius:99px;cursor:pointer}button:active{transform:scale(.97)}:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+main{max-width:1200px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) max(16px,2.4vw) max(18px,env(safe-area-inset-bottom))}
+.top{position:relative;color:var(--text);flex:1;display:flex;flex-direction:column}h1{font:500 clamp(28px,3.4vw,40px)/1.1 "Source Serif 4",Georgia,serif;letter-spacing:-.01em;margin:0}p{margin:6px 0 0;color:var(--soft)}
+#gl{position:absolute;inset:0 calc(50% - 50vw);width:100vw;height:100%;pointer-events:none;opacity:0;transition:opacity .5s}#gl.lit{opacity:1}#gl{-webkit-mask-image:linear-gradient(#000 calc(100% - 64px),transparent);mask-image:linear-gradient(#000 calc(100% - 64px),transparent)}#stage{flex:1;min-height:320px;touch-action:none;user-select:none;-webkit-user-select:none;position:relative}@media(max-width:700px){#stage{margin-top:26px;min-height:276px}#tabc{height:clamp(206px,28vh,236px)!important}}
+#tabc{display:block;width:100%;height:clamp(206px,27vh,246px);color:var(--text);background:var(--tab);border-radius:26px;box-shadow:var(--tabs);touch-action:pan-y}
+:root{--tab:light-dark(#fff,#1d1b19);--tabs:0 1px 2px light-dark(#0000000a,#0000),0 8px 28px light-dark(#5a46300f,#0000)}#msg{transition:opacity .16s;min-height:1.45em}#msg.off{opacity:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.seg{display:flex;background:var(--fill);border-radius:99px;padding:4px}.seg button{min-height:40px;padding:0 15px;font-weight:500}.seg button[aria-pressed=true]{background:var(--pick);box-shadow:0 1px 4px #0002;font-weight:600}
+/* The wall behind the guitar, as in a photo studio. One lamp, up and to the left, where the 3D guitar's own light is, on one colour of paper. It falls off
+   slowly to the lower right. A trace of paper grain keeps it from looking printed or showing bands. No second colour and no glow. */
+:root{--lit:light-dark(#f9f5ee,#2c2825);--wall:light-dark(#ebdfd0,#1a1715);--far:light-dark(#dccbb7,#0e0c0b);--fill:light-dark(#4a38241a,#ffffff17);--pick:light-dark(#fff,#57504a)}
+html{background:var(--wall)}body{background:none}body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.17 .17 0 0 .33 .17 .17 0 0 .33 .17 .17 0 0 .33 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(135% 125% at 14% -8%,var(--lit) 0,color-mix(in oklab,var(--lit) 84%,var(--wall)) 16%,color-mix(in oklab,var(--lit) 36%,var(--wall)) 33%,var(--wall) 47%,color-mix(in oklab,var(--wall) 45%,var(--far)) 74%,var(--far) 100%);background-blend-mode:soft-light;background-size:220px,auto}
+#what{overflow-x:auto;scrollbar-width:none;margin-top:12px;max-width:100%;width:fit-content}#what::-webkit-scrollbar{display:none}#what button{flex:none}
+#go{background:var(--text);color:var(--page);min-width:92px;min-height:48px}
+</style></head><body><main>
+<div class="top" id="top"><canvas id="gl" aria-hidden="true"></canvas><h1 id="name">Two rooms</h1><p id="msg"></p><div id="stage" aria-label="3D guitar and hand. Drag with two fingers to turn it, pinch to zoom."></div></div>
+<canvas id="tabc" role="img" aria-label="Moving tab"></canvas>
+<div class="seg" id="what" aria-label="Technique"></div>
+<div class="row"><button id="go">Play</button><div class="seg" id="spd"><button data-v=".5">Slow</button><button data-v="1" aria-pressed="true">Full speed</button></div><div class="seg" id="see"><button data-v="ball" aria-pressed="true">Ball</button><button data-v="1">Hand</button><button data-v=".5">See-through</button></div></div>
+</main>
+SCRIPTS
+<script>
+(() => {
+  const $ = i => document.getElementById(i), solo = LESSONS.find(l => l.id === 'solo1');
+  // Short licks written for this page, one for each technique.
+  const LICKS = [
+    { b: 'Solo', t: 'Two rooms', s: 'Slides, hammer-ons and vibrato.', bpm: solo.bpm, chords: 'Am F C G', lick: 'r/1 4.7/1 3.5h/1 3.7/1 2.5/3 r/1 2.8/1 2.5/1 3.7p/1 3.5/1 4.7v/3 r/1 r/1 4.7/1 3.5h/1 3.7/1 2.5h/1 2.8/1 2.5v/2 3.7s/1 3.9/1 2.8/1 2.10/1 2.8v/4' },
+    { b: 'Bend', t: 'Whole step bend', s: 'Push until it sounds two frets higher.', bpm: 76, chords: 'Am F', lick: '2.8b/4 2.5/2 3.7/2 2.8b/3 2.5/1 3.7/1 3.5/1 4.7/2' },
+    { b: 'Bend + vibrato', t: 'Bend with vibrato', s: 'Bend up first, then add vibrato at the top.', bpm: 76, chords: 'Am F', lick: 'r/1 2.5/1 2.8bv/6 2.5/1 3.5/1 3.7bv/6' },
+    { b: 'Release', t: 'Bend and release', s: 'Up, then back down. Bar 2 starts already bent.', bpm: 76, chords: 'Am G', lick: '2.8q/4 2.5/2 3.7/2 3.7w/3 3.5/1 4.7v/4' },
+    { b: 'Unison bend', t: 'Unison bend', s: 'Bend one string until it matches the other.', bpm: 80, chords: 'Am G Am', lick: '3.7b+2.5/4 3.7b+2.5/4 3.9b+2.7/4 3.9b+2.7/4 3.7b+2.5/8' },
+    { b: 'Legato', t: 'Legato run', s: 'Pick once, then let the fingers do the rest.', bpm: 84, chords: 'Am F', lick: '2.5h/.5 2.7h/.5 2.8p/.5 2.7p/.5 2.5h/.5 2.8p/.5 2.7p/.5 2.5/.5 1.5h/.5 1.7h/.5 1.8p/.5 1.7p/.5 1.5/.5 2.8p/.5 2.7p/.5 2.5/.5 3.7p/.5 3.5h/.5 3.7p/.5 3.5/.5 4.7/1 3.5/1 3.7v/4' },
+    { b: 'Tapping', t: 'Tapping', s: 'Tap the blue notes with your right hand.', bpm: 76, tap: 1, chords: 'Am F G Am', lick: '(1.12tp/.5 1.8p/.5 1.5h/.5 1.8h/.5)x4 (1.13tp/.5 1.8p/.5 1.5h/.5 1.8h/.5)x4 (1.15tp/.5 1.10p/.5 1.7h/.5 1.10h/.5)x4 (1.12tp/.5 1.8p/.5 1.5h/.5 1.8h/.5)x2 1.12tp/.5 1.8p/.5 1.5v/3' },
+    // An original solo: sings first, then unison bends, fast runs, tapping, and a big finish.
+    { b: 'Rock solo', t: 'Open road', s: 'Bends, fast runs, unison bends and tapping.', bpm: 112, tap: 2, rock: [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 1, 2, 2, 2, 3, 4], chords: 'Em C D Em Em C D Em Em C D B Em C D Em Em',
+      lick: ['3.9/2 2.8/1 3.9/1 2.10bv/4', '2.10p/1 2.8/1 3.9/2 3.7/1 4.9/1 3.7/2', '3.7/1 3.9/1 2.7/1 2.10/1 1.7/1 1.10b/3', '1.7/1 2.10/1 2.8/1 3.9s/1 3.12v/4',
+        '3.14b+2.12/2 3.14b+2.12/2 2.15b+1.12/2 2.15b+1.12/2', '1.15p/.5 1.12/.5 2.15p/.5 2.12/.5 3.14p/.5 3.12/.5 2.15p/.5 2.12/.5 3.14p/.5 3.12/.5 4.14p/.5 4.12/.5 3.12h/.5 3.14/.5 2.12h/.5 2.15/.5', '1.12h/.5 1.14h/.5 1.15p/.5 1.14p/.5 1.12/.5 2.15/.5 2.12h/.5 2.15/.5 1.15bv/4', '1.15q/3 1.12/1 2.15/1 2.12v/3',
+        '(1.19tp/.5 1.15p/.5 1.12h/.5 1.15h/.5)x4', '(1.20tp/.5 1.15p/.5 1.12h/.5 1.15h/.5)x4', '(1.22tp/.5 1.17p/.5 1.14h/.5 1.17h/.5)x3 1.22tp/.5 1.17p/.5 1.14/.5 r/.5', '2.15b+1.12/2 2.15b+1.12/2 2.17b+1.14/2 2.17b+1.14/2',
+        '(1.15p/.5 1.12/.5 2.15/.5 2.12/.5)x2 3.14p/.5 3.12/.5 4.14/.5 4.12/.5 3.12h/.5 3.14/.5 2.12h/.5 2.15/.5', '1.12/1 2.15/1 1.12/1 1.15b/3 1.12/1 2.15/1', '1.14/1 1.15/1 1.17bv/6', '1.15p/.5 1.12/.5 2.15/.5 2.12/.5 2.15bv/11 r/3'].join(' ') }];
+  // Rhythm guitars left and right, and a bigger kit. feel, one for each bar: 0 lets chords ring, 1 drives, 2 is flat out, 3 is the last hit.
+  function rockBand(song, x) {
+    const E8 = 60 / x.bpm / 2, ROOT = { E: 40, G: 43, A: 45, B: 47, C: 48, D: 50 }, bass = [], gtr = [], drums = [], hit = (t, m, v) => drums.push({ t: Math.max(0, t), d: .1, m, v, drum: 1 });
+    x.chords.split(' ').forEach((c, i) => {
+      const t0 = i * 8 * E8, r = ROOT[c[0]], low = r - 12, f = x.rock[i], b = (e, d, up = 0, v = .75) => bass.push({ t: t0 + e * E8, d: d * E8, m: low + up, v }), g = (e, d, v = .75) => [0, 7, 12].forEach(k => gtr.push({ t: t0 + e * E8, d: d * E8, m: r + k, v }));
+      if (f === 4) return; // the last chord rings out
+      if (f === 3) { b(0, 13); g(0, 13.5, .9); hit(t0, 49, .9); hit(t0, 57, .7); hit(t0, 36, .95); [6, 6.5, 7, 7.5].forEach((e, k) => hit(t0 + e * E8, [48, 47, 45, 43][k], .6 + k * .08)); return; }
+      if (f === 0) { b(0, 5.8); b(6, 1.8, 7, .6); g(0, 5.8); g(6, 1.8, .6); } else for (let e = 0; e < 8; e++) { b(e, .88, e === 7 ? 12 : 0, e % 2 ? .6 : .8); if (f === 2 || [0, 3, 6].includes(e)) g(e, f === 2 ? (e % 4 === 0 ? .95 : .5) : [2.8, 0, 0, 2.8, 0, 0, 1.9][e], e % 4 ? .62 : .82); }
+      const fill = i % 4 === 3;
+      if (i % 4 === 0) hit(t0, 49, .85); for (let e = 0; e < 8; e += f ? 1 : 2) if (!(fill && e > 5)) hit(t0 + e * E8, f === 2 ? 46 : 42, e % 2 ? .35 : .6);
+      if (f === 0) { hit(t0, 36, .85); hit(t0 + 3 * E8, 36, .5); hit(t0 + 4 * E8, 38, .85); } else { [0, 3, 4].concat(f === 2 ? [5, 7] : [5]).forEach(e => hit(t0 + e * E8, 36, e % 4 ? .65 : .9)); hit(t0 + 2 * E8, 38, .9); if (!fill) hit(t0 + 6 * E8, 38, .92); }
+      if (fill) [6, 6.5, 7, 7.5].forEach((e, k) => hit(t0 + e * E8, [38, 48, 45, 43][k], .65 + k * .08));
+    });
+    drums.sort((a, b) => a.t - b.t); const T = (name, prog, back) => ({ name, tuning: null, prog, notes: [], back }), late = gtr.map(n => ({ ...n, t: n.t + .014, v: n.v * .93 }));
+    song.tracks.length = 1; song.tracks.push(T('Bass', 33, bass), T('Rest', 0, []), T('Drums', 0, drums), T('Rhythm left', 131, gtr), T('Rhythm right', 131, late)); return song;
+  }
+  let words = [], told = '', it = LICKS[0], song, notes, right, ball2;
+  let hand, ball, N, tab, shown = 'ball', want = null, marks = false;
+  const P = makePlayer(() => { $('go').textContent = 'Play'; });
+  tab = makeRibbon($('tabc'), { onSeek: t => { P.seek(t); N?.kit.wake(1); } });
+  if (!window.THREE) { $('msg').textContent = 'The 3D part needs the internet the first time. Connect and open this again.'; return; }
+  const now = () => want ?? P.now();
+  N = makeNeck3D({ canvas: $('gl'), slot: $('stage'), top: $('top'), onTap() {}, onRegion() {}, onView() {}, outline: true, guitar: 'modern', onTick(sec) { if (!song || !ball) return; const t = now(); if (shown !== 'ball') hand.set(t); ball.set(t, sec); if (it.tap) { ball2.set(t, sec); if (shown !== 'ball') right.tapSet(t); } } });
+  N.setup({ openNames: ['E', 'A', 'D', 'G', 'B', 'e'], lefty: false, frets: 24 }); const view = () => { N.pose(shown === 'ball' ? 'level' : 'hold'); N.frame(shown === 'ball' ? [6, 9] : innerWidth < 700 ? [5, 10] : [4, 11]); }; view(); N.show(true);
+  hand = makeHand(N.kit, HAND_MODEL); const ms0 = performance.now(), ms = performance.now() - ms0; ball = makeBall(N.kit);
+  N.kit.rig.traverse(o => { if (o.isSprite) { o.material.depthTest = false; o.renderOrder = 6; } }); // the arm must not cover the fret numbers
+  const show = () => { const b = shown === 'ball'; ball.show(true, !b); hand.see(b ? 0 : +shown); ball2?.show(!!it.tap, !b); if (right) { right.see(it.tap && !b ? +shown : 0); right.mesh.visible = false; } view(); N.kit.wake(1); };
+  const songOf = x => { if (!x.song) { x.song = parseSolo({ bpm: x.bpm, chords: x.chords, lick: x.lick, prog: 130 }); if (x.rock) rockBand(x.song, x); } return x.song; };
+  function choose(x) {
+    it = x; $('go').textContent = 'Play'; song = songOf(x); notes = song.tracks[0].notes; const mine = notes.filter(n => !n.fx.tap);
+    Sound.arena(60 / x.bpm); P.load(song, 0); P.loop = [0, song.end]; $('name').textContent = x.t; $('msg').textContent = x.s; [...$('what').children].forEach((b, i) => { b.setAttribute('aria-pressed', LICKS[i] === x); if (LICKS[i] === x) $('what').scrollTo({ left: b.offsetLeft - $('what').offsetLeft - ($('what').clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); });
+    if (x.tap && !right) { right = makeHand(N.kit, HAND_MODEL, true); ball2 = makeBall(N.kit, true); }
+    hand.load(notes, 60 / x.bpm); ball.load(mine, notes, innerWidth < 700 ? (x.tap === 1 ? 17 : 12.5) : x.tap === 1 ? 24 : 17, song.end); if (x.tap) { const l = notes.filter(n => n.fx.tap); right.taps(l); ball2.load(l); }
+    tab.load({ notes, bars: song.bars, strings: 6, names: ['E', 'A', 'D', 'G', 'B', 'e'], spans: [], color: n => (n?.fx?.tap ? '#7cc4f5' : '#cfc8bd'), end: song.end, now: P.now }); words = tabWords(notes); told = x.s; show();
+  }
+  LICKS.forEach(x => { const b = document.createElement('button'); b.textContent = x.b; b.onclick = () => { if (!x.rock || !todo.includes(x)) return choose(x); $('msg').textContent = 'Getting ready'; setTimeout(choose, 40, x); }; $('what').append(b); }); choose(it);
+  // The other pieces are prepared quietly, a few thousandths of a second at a time, so they open at once.
+  const todo = [...LICKS].sort((a, b) => !!b.rock - !!a.rock), quiet = () => { const x = todo[0]; if (!x) return; if (hand.ahead(songOf(x).tracks[0].notes, 60 / x.bpm, P.on ? 3 : 9)) todo.shift(); setTimeout(quiet, P.on ? 30 : 12); }; setTimeout(quiet, 1200);
+  // The line under the title says what to do now. Stopped at the start, it says what the piece is.
+  const tell = t => { const q = t > .02 ? words.filter(w => w.t <= t + .12).pop() : null, s = q ? q.s : it.s; if (s === told) return; told = s; const m = $('msg'); m.classList.add('off'); setTimeout(() => { m.textContent = told; m.classList.remove('off'); }, 140); };
+  const loop = () => {
+    const t = now(); tab.draw(t, null); tell(t);
+    if (shown < 1) { const i = notes.findIndex(n => t < n.t + n.d); N.flow(i < 0 ? [] : [notes[i]].filter(n => t >= n.t - .02).map(n => ({ id: i, s: n.s, f: n.f, rank: 0, fill: '#e9dcc3', text: String(n.finger) }))); } else if (marks) N.flow([]); marks = shown < 1;
+    if (P.on || shown === 'ball') N.kit.wake(.5);
+    requestAnimationFrame(loop);
+  }; loop();
+  $('go').onclick = () => { if (P.on) { P.stop(); $('go').textContent = 'Play'; } else { P.play(); $('go').textContent = 'Stop'; } };
+  const seg = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [...$(id).children].forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.v); N.kit.wake(1); });
+  seg('spd', v => P.setSpeed(+v)); seg('see', v => { shown = v === 'ball' ? v : +v; show(); });
+  window.handTest = { tab, ms: Math.round(ms), N, hand, ball, get right() { return right; }, get ball2() { return ball2; }, choose(i) { choose(LICKS[i]); }, LICKS, view(v) { document.querySelector(`#see [data-v="${v}"]`).click(); }, get notes() { return notes; }, P, at(t) { want = t; N.kit.wake(1); }, get song() { return song; } };
+})();
+</script></body></html>

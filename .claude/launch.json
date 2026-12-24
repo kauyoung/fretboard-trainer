@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"guitar","runtimeExecutable":"npx","runtimeArgs":["-y","http-server","-a","127.0.0.1","-p","8732","-c-1","-d","false","--no-dotfiles","."],"port":8732}]}
