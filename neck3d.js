@@ -292,6 +292,7 @@ function makeNeck3D({ canvas, slot, top, onTap, onRegion, onView, onTick, outlin
   let zoom = 1, turn = 0, base = 26, slid = false, grip = 0, viewed = false; // what the player's fingers have done to the view
   const changed = how => { const v = Math.abs(zoom - 1) > .04 || Math.abs(turn) > .04 || Math.abs(tilt) > .06 || Math.abs(spin) > .06 || slid; if (v !== viewed || how) onView?.(viewed = v, how); };
   const resetView = () => { zoom = 1; turn = tilt = spin = 0; slid = false; if (held) frame(held); wake(2.5); changed(); };
+  const sway = [0, 0]; // a slow turn of the camera while a piece plays (trial page only)
   let pose = 'angled', tilt = 0, spin = 0, mx = 0, my = 0, W = 1, H = 1, slotH = 1, born = 0;
   if (calm.matches) Object.assign(now3, aim);
   const full = () => fx(N) + 2.6;
@@ -367,7 +368,7 @@ function makeNeck3D({ canvas, slot, top, onTap, onRegion, onView, onTick, outlin
     const fresh = !born; if (fresh) born = t;
     const rate = calm.matches ? 1e3 : grip ? 26 : t - born < 2600 ? 2.1 : 5, ease = 1 - Math.exp(-rate * Math.min(.3, Math.max(dt, slip))), P = POSES[pose];
     aim.roll = aim.ox = aim.oy = 0;
-    if (hero) { Object.assign(aim, HERO); if (W < 820) { const { b, ...r } = fitHome(); Object.assign(aim, r); aim.w /= zoom; } else { aim.w = 88 * model.zoom / zoom; aim.x = -8; } aim.pitch = Math.max(-1.35, Math.min(1.35, aim.pitch + tilt)); aim.yaw += spin; } else { aim.pitch = Math.max(-.3, Math.min(1.1, P[0] + tilt)); aim.yaw = P[1] + turn; aim.roll = P[2] || 0; }
+    if (hero) { Object.assign(aim, HERO); if (W < 820) { const { b, ...r } = fitHome(); Object.assign(aim, r); aim.w /= zoom; } else { aim.w = 88 * model.zoom / zoom; aim.x = -8; } aim.pitch = Math.max(-1.35, Math.min(1.35, aim.pitch + tilt)); aim.yaw += spin; } else { aim.pitch = Math.max(-.3, Math.min(1.1, P[0] + tilt + sway[1])); aim.yaw = P[1] + turn + sway[0]; aim.roll = P[2] || 0; }
     if (fresh) { Object.assign(now3, aim); if (!calm.matches) { now3.yaw += .16; now3.pitch += .07; } } // open in place, with a small turn
     for (const k in now3) now3[k] += (aim[k] - now3[k]) * ease;
     place();
@@ -496,7 +497,7 @@ function makeNeck3D({ canvas, slot, top, onTap, onRegion, onView, onTick, outlin
     },
     hero(v) { if (hero === v) return; hero = v; zoom = 1; turn = tilt = spin = 0; slid = false; changed(); nums.forEach((s, i) => { s.visible = !v && i < N; }); names.forEach(s => { if (v) s.visible = false; }); if (!v && held) frame(held); wake(3); }, cursor, resize,
     reset: resetView, pose(p) { pose = p; tilt = turn = 0; if (held) frame(held); wake(2.5); },
-    kit: { nums, square, look(x, keep = x, wide = 0, up = 0) { if (slid || grip) return; if (up) { const s = slot.getBoundingClientRect(); wide = Math.max(wide, up * W / Math.max(60, s.top - top.getBoundingClientRect().top + s.height / 2 - 8)); } /* room above the strings, in short wide windows */ if (wide) { base = wide; aim.w = wide / zoom; } const m = Math.max(0, aim.w / 2 - 2.2); x = Math.max(keep - m, Math.min(keep + m, x)); aim.x = Math.max(-2.7 + aim.w / 2, Math.min(fx(N) + 1.2 - aim.w / 2, x)); }, T, rig, gl, C, paint, fx, fw, ys, half, ZS, wake, back, string(s, a, amp, t, x, dy) { const q = strings[s], u = q.u; q.amp = amp; q.bend = dy; u.uA.value = a; u.uAmp.value = amp; u.uT.value = t; u.uB.value = dy; if (x > .3) u.uBx.value = x; } }, // for things added to the scene, such as a hand
+    kit: { nums, square, sway(yaw, pitch) { sway[0] = yaw; sway[1] = pitch; }, look(x, keep = x, wide = 0, up = 0) { if (slid || grip) return; if (up) { const s = slot.getBoundingClientRect(); wide = Math.max(wide, up * W / Math.max(60, s.top - top.getBoundingClientRect().top + s.height / 2 - 8)); } /* room above the strings, in short wide windows */ if (wide) { base = wide; aim.w = wide / zoom; } const m = Math.max(0, aim.w / 2 - 2.2); x = Math.max(keep - m, Math.min(keep + m, x)); aim.x = Math.max(-2.7 + aim.w / 2, Math.min(fx(N) + 1.2 - aim.w / 2, x)); }, T, rig, gl, C, paint, fx, fw, ys, half, ZS, wake, back, string(s, a, amp, t, x, dy) { const q = strings[s], u = q.u; q.amp = amp; q.bend = dy; u.uA.value = a; u.uAmp.value = amp; u.uT.value = t; u.uB.value = dy; if (x > .3) u.uBx.value = x; } }, // for things added to the scene, such as a hand
     show(v) { on = v; if (v) { resize(); wake(2); } },
   };
 }

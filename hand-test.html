@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pgsj96mqRcrGfTRni8Hl9oDdOW1W2+AcADfsO3VryJE=' 'sha256-v601a8e5rR75mgq7A9qcoWVkFh1OIxifaDZJh+VHA2I=' 'sha256-n3d9RTdyTz+gjV1+PhAqsm0DUYCCuADFkyqeyMM4hhM=' 'sha256-ZytEp7oQp9q1Tw6wWnFMBNDMhpUiOim6AemsOijwj1g=' 'sha256-my0bKXt1uGQj5dhogCOQM21Wej/vhUUOyyERn6HSJEE=' 'sha256-SMAURYYXcaAE84bJKaDmQ9du5IBOUh/HvpmRgKEfb4E=' 'sha256-MqQQPM4690tJCPki3WM2/l08ZTI0L4MkUNMXfAiFjD4=' 'sha256-rEboGiQEZwCS+myAhxOzhZN6yxm5JreO5U/692okT9w=' 'sha256-wztxMzjPHxXF37xLOglWwemIY10uMM4cb8NqF39GeZc=' 'sha256-SCvPb3AsTU00pb0zNpKW4/VP0nxjhUlIru5J5L8W+lI=' 'sha256-HqdBkAuQWvZ7kLlQE4hbGpQY/0P4LYy8eG9zKi6z17A=' 'sha256-66aoB+qX3gG/rHkcMfr1u3cltYGl6+XXCIy+Zkuk/I8=' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js https://www.youtube.com/iframe_api https://www.youtube.com/s/player/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; worker-src blob:; frame-src https://www.youtube-nocookie.com; connect-src https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.9.0/ https://cdn.jsdelivr.net/gh/sfzinstruments/virtuosity_drums@9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/ https://cdn.jsdelivr.net/gh/nbrosowsky/tonejs-instruments@622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pgsj96mqRcrGfTRni8Hl9oDdOW1W2+AcADfsO3VryJE=' 'sha256-v601a8e5rR75mgq7A9qcoWVkFh1OIxifaDZJh+VHA2I=' 'sha256-n3d9RTdyTz+gjV1+PhAqsm0DUYCCuADFkyqeyMM4hhM=' 'sha256-ZytEp7oQp9q1Tw6wWnFMBNDMhpUiOim6AemsOijwj1g=' 'sha256-my0bKXt1uGQj5dhogCOQM21Wej/vhUUOyyERn6HSJEE=' 'sha256-SMAURYYXcaAE84bJKaDmQ9du5IBOUh/HvpmRgKEfb4E=' 'sha256-HwnTkC5IdIUdr0KhJKwDfg6BISoJVzdqQ9+Q/akiaOQ=' 'sha256-rEboGiQEZwCS+myAhxOzhZN6yxm5JreO5U/692okT9w=' 'sha256-wztxMzjPHxXF37xLOglWwemIY10uMM4cb8NqF39GeZc=' 'sha256-YrdgmAWqwddqiiu3qvEbnJA8thkAktOnWnzqtEVi0OM=' 'sha256-HqdBkAuQWvZ7kLlQE4hbGpQY/0P4LYy8eG9zKi6z17A=' 'sha256-66aoB+qX3gG/rHkcMfr1u3cltYGl6+XXCIy+Zkuk/I8=' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js https://www.youtube.com/iframe_api https://www.youtube.com/s/player/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; worker-src blob:; frame-src https://www.youtube-nocookie.com; connect-src https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.9.0/ https://cdn.jsdelivr.net/gh/sfzinstruments/virtuosity_drums@9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/ https://cdn.jsdelivr.net/gh/nbrosowsky/tonejs-instruments@622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Hand test</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
 <style>
@@ -2042,6 +2042,7 @@ function makeNeck3D({ canvas, slot, top, onTap, onRegion, onView, onTick, outlin
   let zoom = 1, turn = 0, base = 26, slid = false, grip = 0, viewed = false; // what the player's fingers have done to the view
   const changed = how => { const v = Math.abs(zoom - 1) > .04 || Math.abs(turn) > .04 || Math.abs(tilt) > .06 || Math.abs(spin) > .06 || slid; if (v !== viewed || how) onView?.(viewed = v, how); };
   const resetView = () => { zoom = 1; turn = tilt = spin = 0; slid = false; if (held) frame(held); wake(2.5); changed(); };
+  const sway = [0, 0]; // a slow turn of the camera while a piece plays (trial page only)
   let pose = 'angled', tilt = 0, spin = 0, mx = 0, my = 0, W = 1, H = 1, slotH = 1, born = 0;
   if (calm.matches) Object.assign(now3, aim);
   const full = () => fx(N) + 2.6;
@@ -2117,7 +2118,7 @@ function makeNeck3D({ canvas, slot, top, onTap, onRegion, onView, onTick, outlin
     const fresh = !born; if (fresh) born = t;
     const rate = calm.matches ? 1e3 : grip ? 26 : t - born < 2600 ? 2.1 : 5, ease = 1 - Math.exp(-rate * Math.min(.3, Math.max(dt, slip))), P = POSES[pose];
     aim.roll = aim.ox = aim.oy = 0;
-    if (hero) { Object.assign(aim, HERO); if (W < 820) { const { b, ...r } = fitHome(); Object.assign(aim, r); aim.w /= zoom; } else { aim.w = 88 * model.zoom / zoom; aim.x = -8; } aim.pitch = Math.max(-1.35, Math.min(1.35, aim.pitch + tilt)); aim.yaw += spin; } else { aim.pitch = Math.max(-.3, Math.min(1.1, P[0] + tilt)); aim.yaw = P[1] + turn; aim.roll = P[2] || 0; }
+    if (hero) { Object.assign(aim, HERO); if (W < 820) { const { b, ...r } = fitHome(); Object.assign(aim, r); aim.w /= zoom; } else { aim.w = 88 * model.zoom / zoom; aim.x = -8; } aim.pitch = Math.max(-1.35, Math.min(1.35, aim.pitch + tilt)); aim.yaw += spin; } else { aim.pitch = Math.max(-.3, Math.min(1.1, P[0] + tilt + sway[1])); aim.yaw = P[1] + turn + sway[0]; aim.roll = P[2] || 0; }
     if (fresh) { Object.assign(now3, aim); if (!calm.matches) { now3.yaw += .16; now3.pitch += .07; } } // open in place, with a small turn
     for (const k in now3) now3[k] += (aim[k] - now3[k]) * ease;
     place();
@@ -2246,7 +2247,7 @@ function makeNeck3D({ canvas, slot, top, onTap, onRegion, onView, onTick, outlin
     },
     hero(v) { if (hero === v) return; hero = v; zoom = 1; turn = tilt = spin = 0; slid = false; changed(); nums.forEach((s, i) => { s.visible = !v && i < N; }); names.forEach(s => { if (v) s.visible = false; }); if (!v && held) frame(held); wake(3); }, cursor, resize,
     reset: resetView, pose(p) { pose = p; tilt = turn = 0; if (held) frame(held); wake(2.5); },
-    kit: { nums, square, look(x, keep = x, wide = 0, up = 0) { if (slid || grip) return; if (up) { const s = slot.getBoundingClientRect(); wide = Math.max(wide, up * W / Math.max(60, s.top - top.getBoundingClientRect().top + s.height / 2 - 8)); } /* room above the strings, in short wide windows */ if (wide) { base = wide; aim.w = wide / zoom; } const m = Math.max(0, aim.w / 2 - 2.2); x = Math.max(keep - m, Math.min(keep + m, x)); aim.x = Math.max(-2.7 + aim.w / 2, Math.min(fx(N) + 1.2 - aim.w / 2, x)); }, T, rig, gl, C, paint, fx, fw, ys, half, ZS, wake, back, string(s, a, amp, t, x, dy) { const q = strings[s], u = q.u; q.amp = amp; q.bend = dy; u.uA.value = a; u.uAmp.value = amp; u.uT.value = t; u.uB.value = dy; if (x > .3) u.uBx.value = x; } }, // for things added to the scene, such as a hand
+    kit: { nums, square, sway(yaw, pitch) { sway[0] = yaw; sway[1] = pitch; }, look(x, keep = x, wide = 0, up = 0) { if (slid || grip) return; if (up) { const s = slot.getBoundingClientRect(); wide = Math.max(wide, up * W / Math.max(60, s.top - top.getBoundingClientRect().top + s.height / 2 - 8)); } /* room above the strings, in short wide windows */ if (wide) { base = wide; aim.w = wide / zoom; } const m = Math.max(0, aim.w / 2 - 2.2); x = Math.max(keep - m, Math.min(keep + m, x)); aim.x = Math.max(-2.7 + aim.w / 2, Math.min(fx(N) + 1.2 - aim.w / 2, x)); }, T, rig, gl, C, paint, fx, fw, ys, half, ZS, wake, back, string(s, a, amp, t, x, dy) { const q = strings[s], u = q.u; q.amp = amp; q.bend = dy; u.uA.value = a; u.uAmp.value = amp; u.uT.value = t; u.uB.value = dy; if (x > .3) u.uBx.value = x; } }, // for things added to the scene, such as a hand
     show(v) { on = v; if (v) { resize(); wake(2); } },
   };
 }
@@ -2856,12 +2857,15 @@ function makeBall(kit, cool = false) {
   const push = (n, t) => side(n.s) * (.3 * wob(n, t) + .24 * bendOf(n, t) /* a whole step moves a string about as far as the next one */);
   // The view is planned for the whole tune. At any moment it holds everything from just now to a second and a half ahead,
   // so it is already moving, or already wider, when a long jump comes. The smoothing is shorter than that window, so nothing slips out.
-  let route = null;
+  let route = null, span = 1, turns = 1;
+  // How busy the music is around a moment: 0 for a long held note, 1 for a fast run or tapping.
+  const busy = (all, t) => { let v = 0; for (const x of all) { const g = 1 - Math.abs(x.t - t) / 1.6; if (g > 0) v += g; } return ss(1.6, 5.5, v / 1.6); };
   function plot(loop) {
     const end = Math.max(...every.map(n => n.t + n.d)), n = Math.ceil(Math.max(end, loop) * 30) + 2, all = loop ? [...every, ...every.filter(x => x.t < 1.5).map(x => ({ ...x, t: x.t + loop }))] : every, raw = [];
-    for (let k = 0; k <= n; k++) { const t = k / 30, on = all.filter(x => x.t < t + 1.6 && x.t + x.d > t - .7).map(x => pressX(x.f)); const tp = all.some(x => x.fx.tap && x.t < t + 1.6 && x.t + x.d > t - .7) ? 1 : 0; raw.push(on.length ? [Math.min(...on), Math.max(...on), tp] : raw[k - 1] || [pressX(every[0].f), pressX(every[0].f), tp]); }
+    for (let k = 0; k <= n; k++) { const t = k / 30, on = all.filter(x => x.t < t + 1.6 && x.t + x.d > t - .7).map(x => pressX(x.f)); const tp = all.some(x => x.fx.tap && x.t < t + 1.6 && x.t + x.d > t - .7) ? 1 : 0; const bz = busy(all, t); raw.push(on.length ? [Math.min(...on), Math.max(...on), tp, bz] : raw[k - 1] || [pressX(every[0].f), pressX(every[0].f), tp, bz]); }
+    span = loop || end; turns = Math.max(1, Math.round(span / 13));
     const W = Array.from({ length: 37 }, (_, i) => Math.exp(-(((i - 18) / 9) ** 2))), sum = W.reduce((a, b) => a + b);
-    return raw.map((_, k) => [0, 1, 2].map(j => W.reduce((s, w, i) => s + w * raw[clamp(k + i - 18, 0, n)][j], 0) / sum));
+    return raw.map((_, k) => [0, 1, 2, 3].map(j => W.reduce((s, w, i) => s + w * raw[clamp(k + i - 18, 0, n)][j], 0) / sum));
   }
   function load(list, all = list, w = 0, loop = 0) {
     every = [...all].filter(n => !n.fx.dead).sort((a, b) => a.t - b.t || a.s - b.s); wide = w; route = w ? plot(loop) : null;
@@ -2934,7 +2938,9 @@ function makeBall(kit, cool = false) {
     }
     kit.nums?.forEach((m, i) => { const by = every.find(n => n.f === i + 1 && t >= n.t && t < n.t + n.d + .02), h = by ? 1 : 0, w = m.userData.w ||= m.scale.x; m.scale.setScalar(w * (1 + .3 * h)); m.material.color.copy(h ? by.fx.tap ? BLUE : AMBER : WHITE); });
     // The view glides towards where the music is going.
-    if (route) { const r = clamp(t * 30, 0, route.length - 1.001), i = Math.floor(r), f = r - i, a = route[i], b = route[i + 1], lo = a[0] + (b[0] - a[0]) * f, hi = a[1] + (b[1] - a[1]) * f, L = guide ? 3.1 : 2.3, Rt = guide ? 2.7 + 2.9 * (a[2] + (b[2] - a[2]) * f) : 2.3, /* room for the other hand while it taps */ x = (lo + hi + Rt - L) / 2; kit.look?.(x, x, Math.max(wide, hi - lo + L + Rt), guide ? TALL : 0); }
+    if (route) { const r = clamp(t * 30, 0, route.length - 1.001), i = Math.floor(r), f = r - i, a = route[i], b = route[i + 1], lo = a[0] + (b[0] - a[0]) * f, hi = a[1] + (b[1] - a[1]) * f, L = guide ? 3.1 : 2.3, Rt = guide ? 2.7 + 2.9 * (a[2] + (b[2] - a[2]) * f) : 2.3, /* room for the other hand while it taps */ x = (lo + hi + Rt - L) / 2, out = calm.matches ? .4 : a[3] + (b[3] - a[3]) * f, k = 1 + .15 * out, th = t / span * turns * 2 * Math.PI;
+      // The camera is never quite still: it swings slowly around the neck in a flat figure of eight, comes closer for held notes and backs off for fast ones.
+      kit.look?.(x, x, Math.max(wide * .94, hi - lo + L + Rt) * k, guide ? TALL * k : 0); if (calm.matches) kit.sway?.(0, 0); else kit.sway?.(.05 + .085 * Math.sin(th), .035 * Math.sin(2 * th)); }
   }
   const WHITE = new T.Color(1, 1, 1);
   function show(v, g = false) { on = group.visible = v; guide = g; if (!v) { lamp.intensity = 0; if (cool) return; kit.nums?.forEach(m => { if (m.userData.w) m.scale.setScalar(m.userData.w); m.material.color.copy(WHITE); }); for (let s = 0; s < 6; s++) kit.string(s, 0, 0, 0, 0, 0); } }

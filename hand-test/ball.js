@@ -99,12 +99,15 @@ function makeBall(kit, cool = false) {
   const push = (n, t) => side(n.s) * (.3 * wob(n, t) + .24 * bendOf(n, t) /* a whole step moves a string about as far as the next one */);
   // The view is planned for the whole tune. At any moment it holds everything from just now to a second and a half ahead,
   // so it is already moving, or already wider, when a long jump comes. The smoothing is shorter than that window, so nothing slips out.
-  let route = null;
+  let route = null, span = 1, turns = 1;
+  // How busy the music is around a moment: 0 for a long held note, 1 for a fast run or tapping.
+  const busy = (all, t) => { let v = 0; for (const x of all) { const g = 1 - Math.abs(x.t - t) / 1.6; if (g > 0) v += g; } return ss(1.6, 5.5, v / 1.6); };
   function plot(loop) {
     const end = Math.max(...every.map(n => n.t + n.d)), n = Math.ceil(Math.max(end, loop) * 30) + 2, all = loop ? [...every, ...every.filter(x => x.t < 1.5).map(x => ({ ...x, t: x.t + loop }))] : every, raw = [];
-    for (let k = 0; k <= n; k++) { const t = k / 30, on = all.filter(x => x.t < t + 1.6 && x.t + x.d > t - .7).map(x => pressX(x.f)); const tp = all.some(x => x.fx.tap && x.t < t + 1.6 && x.t + x.d > t - .7) ? 1 : 0; raw.push(on.length ? [Math.min(...on), Math.max(...on), tp] : raw[k - 1] || [pressX(every[0].f), pressX(every[0].f), tp]); }
+    for (let k = 0; k <= n; k++) { const t = k / 30, on = all.filter(x => x.t < t + 1.6 && x.t + x.d > t - .7).map(x => pressX(x.f)); const tp = all.some(x => x.fx.tap && x.t < t + 1.6 && x.t + x.d > t - .7) ? 1 : 0; const bz = busy(all, t); raw.push(on.length ? [Math.min(...on), Math.max(...on), tp, bz] : raw[k - 1] || [pressX(every[0].f), pressX(every[0].f), tp, bz]); }
+    span = loop || end; turns = Math.max(1, Math.round(span / 13));
     const W = Array.from({ length: 37 }, (_, i) => Math.exp(-(((i - 18) / 9) ** 2))), sum = W.reduce((a, b) => a + b);
-    return raw.map((_, k) => [0, 1, 2].map(j => W.reduce((s, w, i) => s + w * raw[clamp(k + i - 18, 0, n)][j], 0) / sum));
+    return raw.map((_, k) => [0, 1, 2, 3].map(j => W.reduce((s, w, i) => s + w * raw[clamp(k + i - 18, 0, n)][j], 0) / sum));
   }
   function load(list, all = list, w = 0, loop = 0) {
     every = [...all].filter(n => !n.fx.dead).sort((a, b) => a.t - b.t || a.s - b.s); wide = w; route = w ? plot(loop) : null;
@@ -177,7 +180,9 @@ function makeBall(kit, cool = false) {
     }
     kit.nums?.forEach((m, i) => { const by = every.find(n => n.f === i + 1 && t >= n.t && t < n.t + n.d + .02), h = by ? 1 : 0, w = m.userData.w ||= m.scale.x; m.scale.setScalar(w * (1 + .3 * h)); m.material.color.copy(h ? by.fx.tap ? BLUE : AMBER : WHITE); });
     // The view glides towards where the music is going.
-    if (route) { const r = clamp(t * 30, 0, route.length - 1.001), i = Math.floor(r), f = r - i, a = route[i], b = route[i + 1], lo = a[0] + (b[0] - a[0]) * f, hi = a[1] + (b[1] - a[1]) * f, L = guide ? 3.1 : 2.3, Rt = guide ? 2.7 + 2.9 * (a[2] + (b[2] - a[2]) * f) : 2.3, /* room for the other hand while it taps */ x = (lo + hi + Rt - L) / 2; kit.look?.(x, x, Math.max(wide, hi - lo + L + Rt), guide ? TALL : 0); }
+    if (route) { const r = clamp(t * 30, 0, route.length - 1.001), i = Math.floor(r), f = r - i, a = route[i], b = route[i + 1], lo = a[0] + (b[0] - a[0]) * f, hi = a[1] + (b[1] - a[1]) * f, L = guide ? 3.1 : 2.3, Rt = guide ? 2.7 + 2.9 * (a[2] + (b[2] - a[2]) * f) : 2.3, /* room for the other hand while it taps */ x = (lo + hi + Rt - L) / 2, out = calm.matches ? .4 : a[3] + (b[3] - a[3]) * f, k = 1 + .15 * out, th = t / span * turns * 2 * Math.PI;
+      // The camera is never quite still: it swings slowly around the neck in a flat figure of eight, comes closer for held notes and backs off for fast ones.
+      kit.look?.(x, x, Math.max(wide * .94, hi - lo + L + Rt) * k, guide ? TALL * k : 0); if (calm.matches) kit.sway?.(0, 0); else kit.sway?.(.05 + .085 * Math.sin(th), .035 * Math.sin(2 * th)); }
   }
   const WHITE = new T.Color(1, 1, 1);
   function show(v, g = false) { on = group.visible = v; guide = g; if (!v) { lamp.intensity = 0; if (cool) return; kit.nums?.forEach(m => { if (m.userData.w) m.scale.setScalar(m.userData.w); m.material.color.copy(WHITE); }); for (let s = 0; s < 6; s++) kit.string(s, 0, 0, 0, 0, 0); } }
