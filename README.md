@@ -10,6 +10,7 @@ Learn the whole guitar neck with short lessons on a 3D guitar you can turn. Made
 
 - **67 short lessons**, from your first notes to solos that connect the whole neck.
 - **CAGED, step by step.** See how five open chord shapes cover every fret.
+- **See the hand play.** In ten technique lessons, such as slides and bends, a 3D hand shows which finger to use.
 - **Scales, chords, intervals, keys and modes**, shown on the neck.
 
 ![The open A chord shown on the 3D neck](docs/caged.png)
@@ -52,7 +53,7 @@ It's plain HTML, CSS and JavaScript. Edit the source files, then run `python bui
 
 Changes on `main` go to the website by themselves, through `.github/workflows/pages.yml`.
 
-`hand-test/` is an experiment: a 3D hand that plays licks on the neck. Open `hand-test.html` to try it.
+`hand-test/` is where the 3D hand is made and tried out. Open `hand-test.html` to see it play. The app uses its `hand.js` and hand model, so run both `python build.py` and `python hand-test/build.py` after changing them.
 
 ## Credits
 
@@ -60,7 +61,7 @@ Changes on `main` go to the website by themselves, through `.github/workflows/pa
 - Reading Guitar Pro files: [alphaTab](https://alphatab.net)
 - Recorded drums: [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums)
 - Recorded instruments: [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) by Nicholaus P. Brosowsky, samples under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
-- Hand model in `hand-test/`: WebXR Input Profiles, under its own [MIT licence](hand-test/left-hand.LICENSE.md)
+- Hand model: WebXR Input Profiles, under its own [MIT licence](hand-test/left-hand.LICENSE.md)
 
 ## Licence
 
