@@ -1,0 +1,36 @@
+# Puts the built app on GitHub Pages as the site's front page.
+# Until Pages is turned on (Settings > Pages > Source: GitHub Actions), pushes skip this. The first time, start it by hand from the Actions tab.
+name: Website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.repository.has_pages)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      # Only the built app goes on the site, not the source files or hand-test.
+      - run: |
+          python3 build.py
+          mkdir _site
+          cp fretboard-trainer.html _site/index.html
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5
