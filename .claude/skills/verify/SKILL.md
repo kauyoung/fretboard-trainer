@@ -36,7 +36,7 @@ Then read the console for errors. "Settings were reset" means a page crashed and
 
 ## 3. Try what changed
 
-Use the changed part as a player would, at 390 x 844 and at full width, in light and dark if it can be seen. One screenshot at the end is enough. Also check whichever of these the change could affect ("Easy to break" in `CLAUDE.md`):
+Use the changed part as a player would, at 390 x 844 and at full width, in light and dark if it can be seen. One screenshot at the end is enough. Also check whichever of these the change could affect:
 
 - **Sound or playing:** it starts, stops, and stops when the page changes.
 - **Tuner or "Use my guitar":** the microphone is off after closing.
