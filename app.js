@@ -12,7 +12,7 @@ const S = {
   drill: 'find', level: 'starter', range: '0-4', stats: {}, heat: false,
   flat: false, pose: 'angled', posed: false, guitar: 'modern', theme: '',
   cq: 'maj', cl: 1, cs: '', shapes: '', game: 'quiz', pk: 9, pq: 'min', ps: 'E', aims: true, jp: 0, jb: 96, watch: 1, eb: [0, 0], md: 'dorian', ms: 'E', bk: 'major', bs: 1, bh: 'E', plan: null, xp: null, lv: 1, fx: true, gp: {}, yt: {}, solo: {}, tips: {}, q: null, qb: 'day', cg: 1, ck: 'A', cf: 0, ci: 0, done: {}, days: {}, unit: '', last: '',
-  speed: 1, loop: 0, under: 'shape', ramp: false, mine: true, band: true, met: 90, beats: 4, click: true,
+  speed: 1, loop: 0, under: 'shape', showhand: false, ramp: false, mine: true, band: true, met: 90, beats: 4, click: true,
 };
 // What was saved is checked before it is used: known settings only, of the right kind, with nothing that could act as page code.
 const FIRST = JSON.stringify(S);
@@ -1358,12 +1358,33 @@ function openLesson(l) {
   if (l.lick) return setSong(parseLick(l.lick, l.bpm, l.prog), 0, { key: { root: LKEY[l.id] ?? 9, mode: LKEY[l.id] === undefined || MINOR.has(l.id) ? 'minor' : 'major' } });
   S.only = []; S.hl = null; for (const k in SHOWMAP) if (l.show[k] !== undefined) S[SHOWMAP[k]] = l.show[k];
 }
+// The 3D hand, see-through so the notes stay readable. It is made the first time it is asked for, and offered only in lessons whose exercise it plays well:
+// it cannot hold chords or barres, and an exercise of open strings gives it nothing to do.
+const HANDED = new Set(['hammer', 'pull', 'legato', 'slide', 'halfbend', 'bend', 'release', 'prebend', 'vibrato', 'unison']);
+const HAND = { it: null, on: false, want: null, t: 0 };
+const handy = () => typeof HAND_MODEL !== 'undefined' && view === 'lesson' && HANDED.has(LS.id) && rolling() && N3 !== LATER && !!in3d();
+function syncHand() {
+  const want = S.showhand && handy() ? cur.notes : null; if (want === HAND.want) return; HAND.want = want; clearTimeout(HAND.t);
+  if (HAND.on) { HAND.on = false; HAND.it.see(0); HAND.it.stage(false); for (let s = 0; s < 6; s++) N3.kit.string(s, 0, 0, 0, 0, 0); N3.kit.wake(1); }
+  if (!want) return;
+  const beat = 60 / LS.bpm; if (!HAND.it) toast('Getting the hand ready.');
+  // Its moves are worked out in small slices, smaller while music plays, so the sound and the page keep going.
+  const work = () => {
+    if (HAND.want !== want) return;
+    try {
+      if (!HAND.it) { HAND.it = makeHand(N3.kit, HAND_MODEL, false, true); HAND.it.see(0); }
+      if (!HAND.it.ahead(want, beat, P.on ? 9 : 24)) { HAND.t = setTimeout(work, P.on ? 6 : 4); return; }
+      HAND.it.load(want, beat); HAND.it.stage(true); HAND.it.see(.5); HAND.on = true; N3.kit.wake(1);
+    } catch (e) { console.warn('3D hand unavailable', e); S.showhand = false; save(); toast('The hand could not be shown.'); render(); }
+  };
+  HAND.t = setTimeout(work, 60);
+}
 const after1 = l => LESSONS[LESSONS.indexOf(l) + 1];
 V.lesson = () => {
   const l = LS, n = after1(l), unit = COURSE.find(c => c.id === l.g), i = unit.items.indexOf(l), h = l.show && HEAR[l.show.v], q = l.q && l.q.slice(1).map((t, k) => [k, t]), turn = l.id.length % 3;
   return {
     title: l.t, sub: l.s,
-    ctl: l.lick ? transport(followBtn()) : l.show.v === 'build' ? `<div class="row">${buildPlay()}${followBtn()}${btn('ex', 'build', 'Explore it yourself')}</div>${buildSteps()}${l.show.opts ? buildPick(l.show.opts) : ''}${buildLine()}${buildShapes()}${buildKey()}` : `<div class="row">${btn(h[0], 0, playing ? 'Stop' : h[1], undefined, 'class="go"')}${followBtn()}${btn('ex', l.show.v, 'Explore it yourself')}${l.show.v === 'caged' ? seg('Notes shown', 'cl', LAYERS, S.cl) : l.show.v === 'modes' ? seg('Mode', 'md', l.show.opts.map(k => [k, MODES[k].name]), S.md) : ''}</div>${l.show.v === 'modes' ? modeLine() + modeKey() : ''}`,
+    ctl: l.lick ? transport(followBtn() + (handy() ? btn('showhand', 0, 'Show hand', S.showhand) : '')) : l.show.v === 'build' ? `<div class="row">${buildPlay()}${followBtn()}${btn('ex', 'build', 'Explore it yourself')}</div>${buildSteps()}${l.show.opts ? buildPick(l.show.opts) : ''}${buildLine()}${buildShapes()}${buildKey()}` : `<div class="row">${btn(h[0], 0, playing ? 'Stop' : h[1], undefined, 'class="go"')}${followBtn()}${btn('ex', l.show.v, 'Explore it yourself')}${l.show.v === 'caged' ? seg('Notes shown', 'cl', LAYERS, S.cl) : l.show.v === 'modes' ? seg('Mode', 'md', l.show.opts.map(k => [k, MODES[k].name]), S.md) : ''}</div>${l.show.v === 'modes' ? modeLine() + modeKey() : ''}`,
     body: `<div class="stack"><div class="two"><section class="card lesson">${l.b.map(p => `<p>${p}</p>`).join('')}</section><section class="card"><h2>Try this</h2><ol class="how">${l.how.map(x => `<li>${x}</li>`).join('')}</ol>${l.id === 'caged4' ? `<div class="row" style="margin-top:16px">${btn('lesson', 'solo1', 'Play a solo in these two shapes')}</div>` : ''}${l.chords ? `<p class="note">${S.solo[l.id] ? 'You have learned this solo.' : 'Tap Use my guitar and get 8 in 10 notes clean to earn 250 XP.'}</p>` : ''}${JAMWITH[l.id] ? `<div class="row" style="margin-top:16px">${Array.isArray(JAMWITH[l.id][0]) ? JAMWITH[l.id].map(j => btn('jamwith', j.slice(0, 3).join(), `${j[3]} backing track`)).join('') : btn('jamwith', JAMWITH[l.id].join(), 'Try it with a backing track')}</div>` : ''}</section>
       ${q ? `<section class="card"><h2>${l.q[0]}</h2><div class="quiz">${[...q.slice(turn), ...q.slice(0, turn)].map(([k, t]) => btn('quiz', k, t, undefined, solved && k === 0 ? 'class="right"' : bad.includes(k) ? 'class="wrong" disabled' : '')).join('')}</div>${solved ? '<p class="note">That is right.</p>' : bad.length ? '<p class="note">Not that one. Try again.</p>' : ''}</section>` : ''}${l.lick && l.g !== 'theory' ? SYMBOLS : ''}</div>
       <div class="foot">${i || unit !== COURSE[0] ? btn('lesson', LESSONS[LESSONS.indexOf(l) - 1].id, 'Previous lesson') : '<span></span>'}${btn('done', 0, onStep() ? 'Done. Carry on with practice' : n ? `Done. Next: ${n.t}` : 'Done. That was the last lesson', undefined, 'class="go"')}</div></div>`,
@@ -1574,7 +1595,7 @@ async function listen(use = 'tune') {
   } catch { if (id === micAsk) toast(F ? 'The microphone is blocked. Allow it in your browser, then try again.' : use === 'play' ? 'The microphone is blocked. Allow it in your browser, or tap the neck.' : 'The microphone is not available. Allow it in your browser, or tune by ear with the letters.'); }
 }
 
-const KEEP = new Set(['viewback', 'video', 'vidclose', 'ytadd', 'ytoff', 'ytnow', 'ytnudge', 'ytline', 'follow', 'fstop', 'fskip', 'fhear', 'kit', 'closekit', 'upclose', 'fx', 'qb', 'label', 'pose', 'guitar', 'hand', 'theme', 'settings', 'closeset', 'playsong', 'ramp', 'mine', 'band', 'click', 'loop', 'under', 'seekbar', 'quiz', 'import', 'more', 'delsong', 'opensong', 'vw', 'aims', 'met', 'beats', 'taptempo', 'ref', 'mic', 'cl', 'step', 'ear']);
+const KEEP = new Set(['showhand', 'viewback', 'video', 'vidclose', 'ytadd', 'ytoff', 'ytnow', 'ytnudge', 'ytline', 'follow', 'fstop', 'fskip', 'fhear', 'kit', 'closekit', 'upclose', 'fx', 'qb', 'label', 'pose', 'guitar', 'hand', 'theme', 'settings', 'closeset', 'playsong', 'ramp', 'mine', 'band', 'click', 'loop', 'under', 'seekbar', 'quiz', 'import', 'more', 'delsong', 'opensong', 'vw', 'aims', 'met', 'beats', 'taptempo', 'ref', 'mic', 'cl', 'step', 'ear']);
 const SC = {
   loop(v) { S.loop = +v; applyLoop(); if (!S.loop) S.ramp = false; }, drill(v) { A.drill(v); after(reach); }, chordx(v) { if (v) A.chord(v); },
   track(v) { const p = P.now(); halt(); P.pick(+v); P.pos = p; kept.track = +v; prep(); drawBoard(); reach(); },
@@ -1606,7 +1627,7 @@ function boot() {
 function put(id, h) { const e = $(id); if (e._h !== h) { e._h = h; e.innerHTML = h; } }
 function drawPlay() { render(); }
 function render() {
-  flatKey = ''; dirty = true;
+  flatKey = ''; dirty = true; syncHand();
   const l0 = view === 'lesson' && LS, f = document.activeElement?.id, v = F ? followView() : V[view](), roll = rolling();
   $('top').classList.toggle('home', view === 'learn'); $('top').classList.toggle('roll', roll); $('top').classList.toggle('mute', tabTags()); $('top').classList.toggle('tags', !F && ['caged', 'modes', 'build', 'scales', 'chords', 'keys'].includes(shown()) || (view === 'practice' && (S.game !== 'quiz' || S.drill === 'shape')));
   document.querySelectorAll('#tabs a').forEach(a => (a.hash === '#' + (EXPLORE[view] || view === 'build' ? 'scales' : view === 'lesson' ? 'learn' : view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
@@ -1677,7 +1698,7 @@ const A = {
     if (S.speed >= 1) P.setSpeed(S.speed = .6);
     if (asSong() && !S.loop) { S.loop = 2; applyLoop(); }
     toast(`Starting at ${Math.round(S.speed * 100)}%. Each time round adds 5%, up to full speed.`);
-  }, mine() { S.mine = P.mine = !S.mine; }, band() { S.band = P.band = !S.band; }, click() { P.band = S.click = S.click === false; },
+  }, mine() { S.mine = P.mine = !S.mine; }, band() { S.band = P.band = !S.band; }, click() { P.band = S.click = S.click === false; }, showhand() { S.showhand = !S.showhand; },
   loop(v) { S.loop = +v; applyLoop(); }, under(v) { S.under = cur.under = v; dirty = true; }, seekbar(v) {
     const b = cur.song.bars[v]; if (!cur.alt) return seek(b.t);
     const p = barSpans(b).find(altKind); P.pos = Math.max(b.t, p.t); barI = +v; cur.span = p; if (S.loop) applyLoop(); altOpen(p); after(() => { reach(); altStrum(); });
@@ -1852,10 +1873,10 @@ function paintTip() { document.body.classList.toggle('lefty', !!S.lefty); const 
 function onView(moved, how) { $('viewback').hidden = !moved; const k = tipNow(), n = how === 'pinch' ? 2 : how ? 1 : 0; if (n > (S.tips[k] || 0)) { S.tips[k] = n; save(); paintTip(); } }
 const THREEJS = { src: 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', integrity: 'sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==', crossOrigin: 'anonymous' };
 function show3D() {
-  try { N3 = makeNeck3D({ onView, guitar: S.guitar, canvas: $('gl'), slot: $('stage'), top: $('top'), onTap: tap, onRegion: i => { if (other()) return act('place', i); if (shown() === 'caged') { if (cagedStep() === 3) act('link', S.ci + i); else act('shape', regionsNow()[i].id); } if (view === 'modes') act('ms', regionsNow()[i].letter); if (shown() === 'build' && S.bs < 5) act('bh', regionsNow()[i].letter); } }); } catch (e) { N3 = null; console.warn('3D neck unavailable', e); }
+  try { N3 = makeNeck3D({ onView, onTick: () => { if (HAND.on) HAND.it.set(P.now()); }, guitar: S.guitar, canvas: $('gl'), slot: $('stage'), top: $('top'), onTap: tap, onRegion: i => { if (other()) return act('place', i); if (shown() === 'caged') { if (cagedStep() === 3) act('link', S.ci + i); else act('shape', regionsNow()[i].id); } if (view === 'modes') act('ms', regionsNow()[i].letter); if (shown() === 'build' && S.bs < 5) act('bh', regionsNow()[i].letter); } }); } catch (e) { N3 = null; console.warn('3D neck unavailable', e); }
   axe = S.guitar; N3?.pose(S.pose); N3?.hero(view === 'learn'); mode(); render(); reach(true); dirty = true;
 }
-$('gl').addEventListener('webglcontextlost', () => { N3 = null; mode(); render(); });
+$('gl').addEventListener('webglcontextlost', () => { N3 = HAND.it = null; HAND.on = false; mode(); render(); });
 safely(() => { boot(); mode(); go(); });
 // The page shows first; the guitar follows. If three.js is slow or missing, the flat neck steps in.
 setTimeout(() => {

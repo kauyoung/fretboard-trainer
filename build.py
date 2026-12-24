@@ -12,10 +12,15 @@ def lock(t, extra=''):
         "base-uri 'none'", "form-action 'none'"])
     return t.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="{policy}">', 1)
 
+def hand_model():
+    """The 3D hand's shape as text, with its licence. index.html on its own has no model, so there the hand is not offered."""
+    model = base64.b64encode(open('hand-test/left-hand.glb', 'rb').read()).decode()
+    return '<!-- Hand model: WebXR Input Profiles, generic hand.\n' + open('hand-test/left-hand.LICENSE.md', encoding='utf-8').read().replace('--', '- -') + "-->\n<script>const HAND_MODEL='" + model + "';</script>\n"
+
 if __name__ == '__main__':
     t = open('index.html', encoding='utf-8').read()
-    for f in ('theory.js', 'band.js', 'sound.js', 'song.js', 'video.js', 'jam.js', 'lessons.js', 'guitar.js', 'neck3d.js', 'app.js'):
+    for f in ('theory.js', 'band.js', 'sound.js', 'song.js', 'video.js', 'jam.js', 'lessons.js', 'guitar.js', 'neck3d.js', 'hand-test/hand.js', 'app.js'):
         tag = f'<script src="{f}"></script>'
         assert tag in t, f
-        t = t.replace(tag, '<script>\n' + open(f, encoding='utf-8').read() + '</script>')
+        t = t.replace(tag, (hand_model() if f == 'hand-test/hand.js' else '') + '<script>\n' + open(f, encoding='utf-8').read() + '</script>')
     open('fretboard-trainer.html', 'w', encoding='utf-8', newline='\n').write(lock(t))

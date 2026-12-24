@@ -25,7 +25,8 @@ function chooseFingers(notes) {
 }
 
 // right: the other hand, for tapping. It is the same hand in a mirror, so everything below works on it unchanged.
-function makeHand(kit, glb, right = false) {
+// guest: the main app's guitar, whose shadows stay as they are. The app calls stage() to make room for the arm only while the hand is shown.
+function makeHand(kit, glb, right = false, guest = false) {
   const { T, rig, C, fx, fw, ys, ZS } = kit, V = (x, y, z) => new T.Vector3(x, y, z);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 
@@ -173,8 +174,10 @@ function makeHand(kit, glb, right = false) {
   const bones = Array.from({ length: NB }, () => { const b = new T.Bone(); b.matrixAutoUpdate = false; return b; }), skel = new T.Skeleton(bones, bones.map(() => new T.Matrix4()));
   const mesh = new T.SkinnedMesh(geo, mat); mesh.bindMode = 'detached'; mesh.bind(skel, new T.Matrix4()); mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; mesh.renderOrder = 5;
   // Seen through, only the nearest skin should show, so its depth is drawn first.
-  const depth = new T.SkinnedMesh(geo, new T.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4, skinning: true })); depth.bindMode = 'detached'; depth.bind(skel, new T.Matrix4()); depth.frustumCulled = false; depth.renderOrder = 4; depth.visible = false;
-  if (right) mesh.scale.x = depth.scale.x = -1; rig.add(depth, mesh); kit.gl.shadowMap.type = T.PCFShadowMap; rig.traverse(o => { if (o.material) [o.material].flat().forEach(m => { m.needsUpdate = true; }); }); kit.back.position.z = -19; kit.back.material.depthWrite = false; // room for the arm
+  const depth = new T.SkinnedMesh(geo, new T.MeshBasicMaterial({ colorWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4, skinning: true })); depth.bindMode = 'detached'; depth.bind(skel, new T.Matrix4()); depth.frustumCulled = false; depth.renderOrder = 4.5; /* after the notes on the strings, so they and their labels show through */ depth.visible = false;
+  if (right) mesh.scale.x = depth.scale.x = -1; rig.add(depth, mesh);
+  const wall = [kit.back.position.z, kit.back.material.depthWrite], stage = v => { [kit.back.position.z, kit.back.material.depthWrite] = v ? [-19, false] : wall; }; // room for the arm
+  if (!guest) { kit.gl.shadowMap.type = T.PCFShadowMap; rig.traverse(o => { if (o.material) [o.material].flat().forEach(m => { m.needsUpdate = true; }); }); stage(true); }
 
   /* ----- joints ----- */
   const axes = d => (d.name === 'thumb' ? [d.pad.clone().cross(d.d).normalize(), d.d.clone().cross(d.pad).normalize(), thumb[1].clone().sub(thumb[0]).normalize()] : [n0.clone(), d.d.clone().cross(n0).normalize()]);
@@ -315,7 +318,7 @@ function makeHand(kit, glb, right = false) {
     plan = { beat, hold, keys, track, report, notes: tune }; yield* bake();
   }
   // Working out a tune takes a moment, so it can be done ahead in small slices, without disturbing the tune on show.
-  const ready = new Map(), blank = { plan: null, baked: null, bakedH: null, elbow: null, tidy: false, pass: 0 }, take = () => ({ plan, baked, bakedH, elbow, tidy, pass }), give2 = s => { ({ plan, baked, bakedH, elbow, tidy, pass } = s); };
+  const ready = new WeakMap(), blank = { plan: null, baked: null, bakedH: null, elbow: null, tidy: false, pass: 0 }, take = () => ({ plan, baked, bakedH, elbow, tidy, pass }), give2 = s => { ({ plan, baked, bakedH, elbow, tidy, pass } = s); };
   function ahead(tune, beat, ms) { // true once it is done
     let job = ready.get(tune); if (!job) ready.set(tune, job = { run: work(tune, beat), s: blank, done: false }); if (job.done) return true;
     const live = take(), end = performance.now() + ms; give2(job.s); try { do job.done = job.run.next().done; while (!job.done && performance.now() < end); } finally { job.s = take(); give2(live); } return job.done;
@@ -496,5 +499,5 @@ function makeHand(kit, glb, right = false) {
   // For checking: how far each pair of neighbouring fingers is from touching (below 0 they overlap).
   const deep = () => Math.max(...digits.slice(0, 4).map(d => { pose(d, d.q); return ZS - .03 - G(2, d.c, V()).applyMatrix4(H).z; }));
   const room = () => { const l = digits.slice(0, 4).map(d => line(d)); return [0, 1, 2].map(i => gap(l[i], l[i + 1]) - THICK[i]); };
-  return { load, ahead, set, room, deep, taps(l) { taps = l; tapBake(); mesh.visible = depth.visible = false; }, tapSet, POSE, out, mesh, digits, see(v) { mesh.visible = v > 0; depth.visible = v > 0 && v < 1; uni.uOp.value = v; mesh.castShadow = v >= 1; }, skin(c) { uni.uSkin.value.copy(C(c)); }, get plan() { return plan; } };
+  return { load, ahead, stage, set, room, deep, taps(l) { taps = l; tapBake(); mesh.visible = depth.visible = false; }, tapSet, POSE, out, mesh, digits, see(v) { mesh.visible = v > 0; depth.visible = v > 0 && v < 1; uni.uOp.value = v; mesh.castShadow = v >= 1; }, skin(c) { uni.uSkin.value.copy(C(c)); }, get plan() { return plan; } };
 }
