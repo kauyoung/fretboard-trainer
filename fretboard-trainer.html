@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pgsj96mqRcrGfTRni8Hl9oDdOW1W2+AcADfsO3VryJE=' 'sha256-v601a8e5rR75mgq7A9qcoWVkFh1OIxifaDZJh+VHA2I=' 'sha256-n3d9RTdyTz+gjV1+PhAqsm0DUYCCuADFkyqeyMM4hhM=' 'sha256-ZytEp7oQp9q1Tw6wWnFMBNDMhpUiOim6AemsOijwj1g=' 'sha256-JDpk3eU6iHgovcHdTQfbQaRFEOHJuy+2hiXneyykO/U=' 'sha256-OU6l3hqnNPE7UrBXlGk1WjFbAXum+M3bLbjMwUSiZ8s=' 'sha256-my0bKXt1uGQj5dhogCOQM21Wej/vhUUOyyERn6HSJEE=' 'sha256-SMAURYYXcaAE84bJKaDmQ9du5IBOUh/HvpmRgKEfb4E=' 'sha256-HwnTkC5IdIUdr0KhJKwDfg6BISoJVzdqQ9+Q/akiaOQ=' 'sha256-TtzryqeeNpT0SwEJZnNUdMyP3cxVysiG0sWtGP8iylo=' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js https://www.youtube.com/iframe_api https://www.youtube.com/s/player/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; worker-src blob:; frame-src https://www.youtube-nocookie.com; connect-src https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.9.0/ https://cdn.jsdelivr.net/gh/sfzinstruments/virtuosity_drums@9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/ https://cdn.jsdelivr.net/gh/nbrosowsky/tonejs-instruments@622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pgsj96mqRcrGfTRni8Hl9oDdOW1W2+AcADfsO3VryJE=' 'sha256-v601a8e5rR75mgq7A9qcoWVkFh1OIxifaDZJh+VHA2I=' 'sha256-n3d9RTdyTz+gjV1+PhAqsm0DUYCCuADFkyqeyMM4hhM=' 'sha256-ZytEp7oQp9q1Tw6wWnFMBNDMhpUiOim6AemsOijwj1g=' 'sha256-JDpk3eU6iHgovcHdTQfbQaRFEOHJuy+2hiXneyykO/U=' 'sha256-OU6l3hqnNPE7UrBXlGk1WjFbAXum+M3bLbjMwUSiZ8s=' 'sha256-my0bKXt1uGQj5dhogCOQM21Wej/vhUUOyyERn6HSJEE=' 'sha256-SMAURYYXcaAE84bJKaDmQ9du5IBOUh/HvpmRgKEfb4E=' 'sha256-HwnTkC5IdIUdr0KhJKwDfg6BISoJVzdqQ9+Q/akiaOQ=' 'sha256-2uHMC6dtB2/bVo9amFhpSsawnZ0NRmA6z5Qb0u+xcXk=' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js https://www.youtube.com/iframe_api https://www.youtube.com/s/player/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; worker-src blob:; frame-src https://www.youtube-nocookie.com; connect-src https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.9.0/ https://cdn.jsdelivr.net/gh/sfzinstruments/virtuosity_drums@9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/ https://cdn.jsdelivr.net/gh/nbrosowsky/tonejs-instruments@622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/; base-uri 'none'; form-action 'none'">
 <title>Fretboard trainer</title>
 <meta name="claude:search" content="Learn guitar on a playable 3D guitar: the CAGED system, scales, chords, intervals, keys, lead and rhythm techniques, and music theory in short lessons. Import a Guitar Pro file (gp, gpx, gp5, gp4, gp3) and watch the solo land on the 3D neck while the tab moves in sync, with slow-down, looping and note stepping. Also a fretboard note trainer, ear trainer, metronome and guitar tuner.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3960,15 +3960,15 @@ function attach() {
   Y = { line: !y.p.length }; P.ext = EXT; VD.load(y.v); VD.rate(S.speed);
 }
 function videoBar() {
-  if (!Y) return ''; const i = barAt(P.now()), b = cur.song.bars[i];
-  if (Y.line) return `<p><b>Line up the tab.</b> Play the video. Tap the button right as bar ${b.n} starts.</p>${btn('ytnow', i, `Bar ${b.n} starts now`, undefined, 'class="go"')}${S.yt[cur.id].p.length ? btn('ytline', 0, 'Cancel') : ''}`;
-  return `<span class="soft">Tab</span>${btn('ytnudge', -1, 'Earlier')}${btn('ytnudge', 1, 'Later')}${btn('ytline', 1, 'Line up again')}`;
+  if (!Y) return ''; const i = barAt(P.now()), b = cur.song.bars[i], off = btn('ytoff', 1, 'Remove video');
+  if (Y.line) return `<p><b>Line up the tab.</b> Play the video. Tap the button right as bar ${b.n} starts.</p>${btn('ytnow', i, `Bar ${b.n} starts now`, undefined, 'class="go"')}${S.yt[cur.id].p.length ? btn('ytline', 0, 'Cancel') : ''}${off}`;
+  return `<span class="soft">Tab</span>${btn('ytnudge', -1, 'Earlier')}${btn('ytnudge', 1, 'Later')}${btn('ytline', 1, 'Line up again')}${off}`;
 }
 function videoAsk() {
-  const s = cur.song, have = S.yt[cur.id], q = encodeURIComponent(`${s.title} ${s.artist} guitarless backing track`), end = (x = '') => `<div class="row" style="justify-content:flex-end">${x}</div>`;
+  const s = cur.song, have = S.yt[cur.id], words = `${s.find || `${s.title} ${s.artist}`} guitarless backing track`, end = (x = '') => `<div class="row" style="justify-content:flex-end">${x}</div>`;
   if (onFile()) return `<h2>Play over a video</h2><p>YouTube only plays when this app is opened from a website, not from a saved file.</p><br>${end(btn('vidclose', 0, 'OK', undefined, 'class="go"'))}`;
   if (s.demo) return `<h2>Play over a video</h2><p>Play a solo over the real song. First open a Guitar Pro file of the song, then add a video of it with the guitar taken out.</p><br>${end(btn('vidclose', 0, 'Not now') + btn('import', 2, 'Open a Guitar Pro file', undefined, 'class="go"'))}`;
-  return `<h2>Play over a video</h2><p>Find a version with the guitar taken out, then paste its link here. <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener noreferrer">Search YouTube</a></p>
+  return `<h2>Play over a video</h2><p>Find a version with the guitar taken out, then paste its link here. <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(words)}" target="_blank" rel="noopener noreferrer">Search YouTube</a></p><p class="note">Searches for: ${esc(words)}.${s.artist ? '' : ' The artist is not filled in for this song, so check that the video is the right one.'}</p>
     <label>YouTube link<input id="ytlink" type="url" autocomplete="off" placeholder="https://www.youtube.com/watch?v=" aria-describedby="yterr"></label><p id="yterr" role="alert">${vidMsg}</p>
     ${end((have ? btn('ytoff', 0, 'Remove the video') : '') + btn('vidclose', 0, 'Cancel') + btn('ytadd', 0, have ? 'Change' : 'Add', undefined, 'class="go"'))}`;
 }
@@ -4002,9 +4002,21 @@ function altView() {
 }
 function openSongs() { if (kept) { setSong(kept.song, kept.track, { key: kept.key, id: kept.id }); P.pos = kept.pos || 0; dirty = true; lastPos = P.pos; } else { const d = demoSong(); keep(d, 0, 'demo'); setSong(d, 0, { id: 'demo' }); } }
 const keep = (song, track, id) => { kept = { song, track, id, key: null, pos: 0 }; };
+// Many files have no title or artist inside, but their file name usually says both. find: the words to look for on YouTube.
+const fileTitle = f => { let n = String(f || '').replace(/\.[a-z\d]{2,4}$/i, '').replace(/[_+]+/g, ' ').replace(/\s*\((\d+|ver\b[^)]*)\)/gi, '').trim(); if (!/\s/.test(n)) n = n.replace(/-+/g, ' ').trim(); return n; };
+// Tab sites name a download like oasis_dont-look-back-in-anger-official-1910905.gpx: artist, song, then a number.
+const SLUG = /^([a-z\d-]+)_([a-z\d-]+?)(?:-official)?-\d{5,}(?:\s*\(\d+\))?\.[a-z\d]{2,4}$/i;
+const slugWords = s => s.split('-').filter(Boolean).map((w, i) => (i && /^(a|an|and|in|of|on|or|the|to)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(' ');
+function named(s, file) {
+  const m = String(file || '').match(SLUG), name = m ? slugWords(m[2]) : fileTitle(file), bare = x => x.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const none = s.title === 'Untitled song' || (!s.artist.trim() && /^untitled$/i.test(s.title.trim())), title = none && name ? name : s.title;
+  const artist = s.artist.trim() || (m ? slugWords(m[1]) : ''), has = x => bare(x) && bare(name).includes(bare(x)), own = !m && (artist ? none && has(artist) : has(title));
+  // A dash before a word tells YouTube to leave that word out.
+  return { ...s, title, artist, find: (own ? name : `${title} ${artist}`).replace(/(^|\s)-+/g, ' ').replace(/\s+/g, ' ').trim() };
+}
 async function importBytes(bytes, file, id) {
   toast('Opening ' + file); 
-  const song = await readSong(bytes), track = pickTrack(song);
+  const song = named(await readSong(bytes), file), track = pickTrack(song);
   if (!id) { id = 's' + Date.now(); await store('put', { id, file, title: song.title, artist: song.artist, bytes }).catch(() => toast('Opened, but this browser would not keep a copy.')); await loadLib(); }
   $('toast').classList.remove('on'); keep(song, track, id);
   if (view === 'songs') { halt(); setSong(song, track, { id }); drawBoard(); render(); reach(); scrollTo(0, 0); } else location.hash = 'songs';
@@ -4021,7 +4033,7 @@ function store(op, arg) {
     q.onsuccess = () => { const db = q.result, r = db.transaction('songs', op === 'put' || op === 'delete' ? 'readwrite' : 'readonly').objectStore('songs')[op](arg); r.onsuccess = () => { ok(r.result); db.close(); }; r.onerror = () => { no(r.error); db.close(); }; };
   });
 }
-async function loadLib() { try { lib = (await store('getAll')).map(({ bytes, ...s }) => s).reverse(); } catch { lib = []; } if (view === 'songs') render(); }
+async function loadLib() { try { lib = (await store('getAll')).map(({ bytes, ...s }) => named(s, s.file)).reverse(); } catch { lib = []; } if (view === 'songs') render(); }
 
 /* ---------- lessons ---------- */
 let bad = [], solved = false;
@@ -4367,7 +4379,7 @@ const A = {
   opensong(v) { halt(); if (v === 'demo') { kept = null; openSongs(); drawBoard(); reach(); } else store('get', v).then(s => importBytes(s.bytes, s.file, v)).catch(e => toast(e.message)); },
   vw(v) { A.pose(v); }, aims(v) { S.aims = v === '1'; }, viewback() { N3?.reset(); }, video() { vidMsg = ''; $('more').close(); $('vid').showModal(); after(() => $('ytlink')?.focus()); }, vidclose() { $('vid').close(); },
   ytadd() { const v = ytId($('ytlink').value); if (!v) { $('yterr').textContent = 'That does not look like a YouTube link. Copy it from the address bar or the Share button.'; return; } S.yt[cur.id] = { v, p: [] }; $('vid').close(); const at = P.now(); P.stop(); P.ext = null; P.pos = Math.max(0, at); attach(); },
-  ytoff() { P.stop(); P.ext = null; Y = null; delete S.yt[cur.id]; $('vid').close(); },
+  ytoff() { P.stop(); VD?.pause(); P.ext = null; Y = null; delete S.yt[cur.id]; $('vid').close(); after(() => $('video-0')?.focus()); },
   ytnow(v) {
     const y = S.yt[cur.id], t = cur.song.bars[v].t, first = !y.p.length; if (!VD.running() && !VD.now()) return toast('Play the video first.');
     y.p = addPoint(y.p, t, VD.now()); Y.line = false; P.pos = t; hitFrom = t - .03; if (VD.running()) P.track1(); if (S.loop) applyLoop();
