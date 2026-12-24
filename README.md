@@ -50,10 +50,10 @@ It's plain HTML, CSS and JavaScript. Edit the source files, then run `python bui
 
 - 3D: [three.js](https://threejs.org)
 - Reading Guitar Pro files: [alphaTab](https://alphatab.net)
-- Recorded drums: [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums)
-- Recorded instruments: [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) by Nicholaus P. Brosowsky, samples under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- Recorded drums: [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) by Versilian Studios and Karoryfer Samples, under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- Recorded bass, piano and organ: [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments), edited and packaged by Nicholaus P. Brosowsky, samples under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). It lists the original recordings as Karoryfer Samples (bass) and [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) (piano and organ). The app trims them, evens out their volume and shifts their pitch.
 - Hand model in `hand-test/`: WebXR Input Profiles, under its own [MIT licence](hand-test/left-hand.LICENSE.md)
 
 ## Licence
 
-[MIT](LICENSE)
+The app's own code is under the [MIT licence](LICENSE). The recorded sounds are not in this repository. The app loads them from the projects above when a backing track plays, and they keep their own licences.
