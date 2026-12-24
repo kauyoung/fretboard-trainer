@@ -50,7 +50,7 @@ button.play:hover{background:color-mix(in srgb,var(--ink) 88%,var(--text))}butto
 /* one look for whatever is chosen: a raised pill, on a soft track where it is one of a set. Solid black is only for the main action. */
 button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--pick);color:var(--text);font-weight:600;box-shadow:var(--lift)}
 .roots,.modes,.chs,.axes,.path{background:var(--fill);border-radius:22px;padding:4px}:is(.roots,.modes,.chs,.axes,.path) button:not([aria-pressed=true]){background:none}
-:is([data-a=ramp],[data-a=click],[data-a=mine],[data-a=band])[aria-pressed=true]::before{content:"✓";margin-right:7px}
+:is([data-a=ramp],[data-a=click],[data-a=mine],[data-a=band],[data-a=showhand])[aria-pressed=true]::before{content:"✓";margin-right:7px}
 select{background:var(--fill);border:0;border-radius:99px;min-height:44px;padding:0 12px 0 16px;font-weight:500;max-width:100%;cursor:pointer}
 label{display:inline-flex;align-items:center;gap:9px;font-weight:500}
 input[type=range]{accent-color:var(--ink);height:44px;width:150px}
